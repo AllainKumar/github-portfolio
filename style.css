@@ -48,9 +48,11 @@ svg { flex-shrink: 0; }
 .orb-1 { width: 60vmax; height: 60vmax; left: -20vmax; top: -25vmax; }
 .orb-2 { width: 50vmax; height: 50vmax; right: -18vmax; bottom: -22vmax; animation-duration: 24s; animation-delay: -8s; }
 @keyframes orb-float { to { transform: translate(8vmax, 6vmax) scale(1.1); } }
+/* the drift moves the whole layer (one tile taller than the screen) with `translate`,
+   which the GPU can animate without repainting the dots every frame */
 .stars {
-  position: absolute; top: 0; bottom: 0; left: 0; width: calc(100% + 400px);
-  will-change: transform, background-position;
+  position: absolute; top: 0; bottom: -300px; left: 0; width: calc(100% + 400px);
+  will-change: transform, translate;
   animation: animStar 90s linear infinite;
 }
 .stars-1 {
@@ -72,13 +74,14 @@ svg { flex-shrink: 0; }
     radial-gradient(1.5px 1.5px at 402px 341px, #fff 50%, transparent 51%),
     radial-gradient(1.5px 1.5px at 197px 428px, rgba(255, 255, 255, .7) 50%, transparent 51%);
   background-size: 470px 470px;
+  bottom: -470px;
   animation-duration: 60s;
   animation-name: animStar2;
   opacity: .8;
   transform: translate3d(calc(var(--p, 0) * -380px), 0, 0);
 }
-@keyframes animStar { to { background-position-y: -300px; } }
-@keyframes animStar2 { to { background-position-y: -470px; } }
+@keyframes animStar { to { translate: 0 -300px; } }
+@keyframes animStar2 { to { translate: 0 -470px; } }
 
 /* ===== NAVBAR ===== */
 /* glass bar; the blur lives on ::before so the fixed mobile menu inside isn't affected */

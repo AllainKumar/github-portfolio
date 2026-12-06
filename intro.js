@@ -4,7 +4,6 @@
   const intro = document.getElementById('intro');
   if (!intro) return;
   if (!root.classList.contains('intro-on')) { intro.remove(); return; }
-  try { sessionStorage.setItem('ak-intro', '1'); } catch (e) {}
 
   const EXIT_AT = 5600; // ms into the timeline (matches the delays in intro.css)
   // ms after the exit starts (matches the .is-out delays in intro.css)

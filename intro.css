@@ -1,5 +1,5 @@
 /* ===== CINEMATIC ENTRANCE (index.html) =====
-   Only shown when the head script adds html.intro-on (once per visit, never with reduced motion).
+   Only shown when the head script adds html.intro-on (when the site is opened or reloaded).
    Every animation waits for .is-playing, which intro.js adds once the fonts are ready.
    Timeline (s): atmosphere 0.2 · HUD + scan 0.9 · name 1.9 · glitch 3.35 · subtitle 3.6 · exit 5.6
    Exit, counted from .is-out (s): dim + crimson sweep 0 · glitch .35 · scan lines .5 ·

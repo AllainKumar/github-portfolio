@@ -19,7 +19,7 @@ A personal, single-page portfolio website for **Allain A. Kumar**, built with pl
 PORTFOLIO/
 ├── index.html          # Gateway front page (Portfolio / Projects switch)
 ├── gateway.css / .js   # Gateway styling and switch behaviour
-├── intro.css / .js     # Cinematic entrance on the gateway (once per visit, add ?intro to replay)
+├── intro.css / .js     # Cinematic entrance on the gateway (plays when the site is opened or reloaded)
 ├── portfolio.html      # Portfolio page (all content/sections)
 ├── style.css           # All styling (dark theme, responsive rules, animations)
 ├── script.js           # Interactions (typing effect, counters, scroll reveal, menu)

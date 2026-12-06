@@ -5,14 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Allain A. Kumar</title>
 <meta name="description" content="Allain A. Kumar — Computer Science student. Choose a path: Portfolio or Projects.">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <link rel="stylesheet" href="gateway.css?v=3">
-<link rel="stylesheet" href="intro.css?v=3">
+<link rel="stylesheet" href="intro.css?v=4">
 <script>
-  // cinematic intro: once per visit and never with reduced motion (add ?intro to the URL to replay it)
+  // cinematic intro: plays whenever the site is opened or reloaded, but not when coming
+  // back here from another page of the site (add ?intro to the URL to force it)
   try {
-    if (/[?&]intro\b/.test(location.search) ||
-        (!sessionStorage.getItem('ak-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches))
+    const nav = performance.getEntriesByType('navigation')[0];
+    const fromSite = document.referrer.startsWith(location.origin) && !(nav && nav.type === 'reload');
+    if (/[?&]intro\b/.test(location.search) || !fromSite)
       document.documentElement.classList.add('intro-on', 'intro-hold');
   } catch (e) {}
 </script>
@@ -162,6 +164,6 @@
 </footer>
 
 <script src="gateway.js?v=3"></script>
-<script src="intro.js?v=3"></script>
+<script src="intro.js?v=4"></script>
 </body>
 </html>

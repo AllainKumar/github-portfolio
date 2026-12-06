@@ -154,7 +154,7 @@ if (window.gsap && window.ScrollTrigger) {
       scrollTrigger: {
         trigger: hscroll,
         pin: true,
-        scrub: 1,
+        scrub: .5,
         end: () => '+=' + distance(),
         invalidateOnRefresh: true,
         snap: { snapTo: 1 / (panels.length - 1), inertia: false, duration: { min: .25, max: .7 }, delay: .05, ease: 'power2.inOut' },
@@ -209,7 +209,8 @@ if (window.gsap && window.ScrollTrigger) {
     const small = w <= 800; // the star is drawn smaller on phones (see style.css)
     const max = document.documentElement.scrollHeight - h;
     const p = pinTrigger ? pinTrigger.progress : (max > 0 ? scrollY / max : 0);
-    bgFx.style.setProperty('--p', p.toFixed(4)); // background stars drift sideways with the page
+    const pStr = p.toFixed(4);
+    if (pStr !== s.p) bgFx.style.setProperty('--p', s.p = pStr); // background stars drift sideways with the page
     const f = Math.min(dt / 16.7, 3); // keep speeds the same at any frame rate
     const active = s.touching || scrollY !== s.lastY;
     s.speed += ((scrollY - s.lastY) / Math.max(dt, 1) * 1000 - s.speed) * .15;
