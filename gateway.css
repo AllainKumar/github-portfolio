@@ -1,0 +1,129 @@
+/* ===== GATEWAY (index.html) — builds on style.css ===== */
+body.gw { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+/* gateway.js moves the background stars with the mouse; ease them so they glide */
+.gw .stars { transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
+
+/* top bar */
+.gw-nav { position: relative; z-index: 2; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+.gw-nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+.gw-nav-link {
+  font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .14em;
+  color: #d1d5db; transition: color .2s;
+}
+.gw-nav-link:hover { color: var(--accent); }
+
+.gw-main {
+  flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding-top: 36px; padding-bottom: 48px;
+}
+
+/* name with the same light sweep as the portfolio hero */
+.gw-title {
+  font-size: clamp(2.6rem, 7vw, 4.8rem); font-weight: 800; line-height: 1.05; letter-spacing: -.045em;
+  background: linear-gradient(110deg, #fff 0%, #fff 40%, var(--accent-soft) 50%, #fff 60%, #fff 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+.gw-desc {
+  color: var(--text-muted); font-weight: 300; max-width: 540px; margin: 14px auto 28px; min-height: 3.2em;
+  transition: opacity .25s, transform .25s;
+}
+.gw-desc.is-swapping { opacity: 0; transform: translateY(6px); }
+
+/* Portfolio / Projects switch with a sliding red indicator */
+.gw-toggle {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 5px; margin-bottom: 32px;
+  border-radius: 999px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .09);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.gw-indicator {
+  position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 5px); border-radius: 999px;
+  background: var(--accent); box-shadow: 0 0 26px -2px var(--accent-glow);
+  transition: transform .5s cubic-bezier(.65, 0, .25, 1);
+}
+.gw-toggle[data-mode="projects"] .gw-indicator { transform: translateX(100%); }
+.gw-toggle button {
+  position: relative; z-index: 1; min-width: 140px; padding: 11px 26px; border: 0; border-radius: 999px;
+  background: none; cursor: pointer; font: 600 .8rem 'Inter', sans-serif; text-transform: uppercase; letter-spacing: .14em;
+  color: var(--text-muted); transition: color .35s;
+}
+.gw-toggle button:hover { color: #fff; }
+.gw-toggle button[aria-selected="true"] { color: #fff; }
+.gw-toggle button:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 3px; }
+
+/* both card sets share one grid cell so they can cross-fade; gateway.js eases the
+   height to fit whichever set is showing */
+.gw-modes { display: grid; width: 100%; margin-bottom: 32px; transition: height .5s cubic-bezier(.65, 0, .25, 1); }
+.gw-cards {
+  grid-area: 1 / 1; align-self: start; display: grid; gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  visibility: hidden; pointer-events: none;
+  transition: visibility 0s .45s;
+}
+.gw-cards.is-active { visibility: visible; pointer-events: auto; transition: none; }
+.gw-cards.is-gone { display: none; }
+
+/* glass cards */
+.gw-card {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  padding: 26px 24px 24px; text-align: left; border-radius: 14px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .015));
+  border: 1px solid rgba(255, 255, 255, .08);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  opacity: 0; transform: translateY(18px);
+  transition: opacity .35s, transform .35s, border-color .35s, box-shadow .35s;
+}
+.gw-cards.is-active .gw-card {
+  opacity: 1; transform: none;
+  transition: opacity .5s calc(var(--i) * 70ms + .1s), transform .6s cubic-bezier(.2, .7, .2, 1) calc(var(--i) * 70ms + .1s),
+              border-color .35s, box-shadow .35s;
+}
+.gw-cards.is-active .gw-card:hover {
+  transform: translateY(-5px); border-color: rgba(239, 35, 60, .45);
+  box-shadow: 0 0 40px -10px var(--accent-glow), inset 0 0 0 1px rgba(239, 35, 60, .12);
+  transition-delay: 0s;
+}
+.gw-icon {
+  display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 12px; border-radius: 12px;
+  color: var(--accent); background: var(--accent-dim-2); border: 1px solid var(--accent-dim);
+  transition: background .35s, color .35s, box-shadow .35s;
+}
+.gw-card:hover .gw-icon { background: var(--accent); color: #fff; box-shadow: 0 0 22px -4px var(--accent-glow); }
+.gw-kicker { color: var(--accent); font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .14em; }
+.gw-card h3 { font-size: 1.15rem; color: #fff; }
+.gw-card p { color: var(--text-muted); font-size: .9rem; font-weight: 300; }
+.gw-go {
+  position: absolute; top: 24px; right: 22px; color: var(--text-muted); font-size: 1.1rem;
+  transition: color .35s, transform .35s;
+}
+.gw-card:hover .gw-go { color: var(--accent); transform: translateX(4px); }
+
+.gw-enter { display: inline-flex; align-items: center; gap: 10px; }
+.gw-enter svg { transition: transform .35s; }
+.gw-enter:hover svg { transform: translateX(4px); }
+.gw-enter span { transition: opacity .25s; }
+.gw-enter.is-swapping span { opacity: 0; }
+
+/* page entrance */
+.gw-rise { animation: gw-rise .9s cubic-bezier(.2, .7, .2, 1) both; }
+.gw-rise:nth-child(2) { animation-delay: .08s; }
+.gw-rise:nth-child(3) { animation-delay: .16s; }
+.gw-rise:nth-child(4) { animation-delay: .24s; }
+.gw-rise:nth-child(5) { animation-delay: .32s; }
+.gw-rise:nth-child(6) { animation-delay: .4s; }
+@keyframes gw-rise { from { opacity: 0; transform: translateY(30px); } }
+/* the title keeps its shimmer running after the entrance */
+.gw-title.gw-rise { animation: gw-rise .9s cubic-bezier(.2, .7, .2, 1) .08s both, shimmer 6s linear infinite; }
+
+@media (max-width: 600px) {
+  .gw-main { padding-top: 40px; padding-bottom: 48px; }
+  .gw-toggle button { min-width: 0; padding: 11px 22px; }
+  .gw-cards { gap: 14px; }
+  .gw-card { padding: 22px 20px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gw-rise, .gw-title.gw-rise { animation: none; }
+  .gw-card, .gw-indicator, .gw-desc { transition: none !important; }
+}

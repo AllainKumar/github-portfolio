@@ -120,12 +120,11 @@ if (window.gsap && window.ScrollTrigger) {
   const distance = () => track.scrollWidth - window.innerWidth;
   const starLayer = document.getElementById('starLayer');
   const star = document.getElementById('star');
+  const bgFx = document.getElementById('bgFx');
   const TRAIL = 10;
   const dots = document.getElementById('dots');
   let pinTrigger = null;
-  let panelAt = i => i / (panels.length - 1); // scroll progress where section i is in view
-  let rebuild = null;
-  let activeIndex = 0;
+  document.body.classList.add('fly'); // shows the star on every screen size
 
   // one progress dot per section
   const dotBtns = panels.map(panel => {
@@ -139,7 +138,6 @@ if (window.gsap && window.ScrollTrigger) {
     return btn;
   });
   function setActiveDot(i) {
-    activeIndex = i;
     dotBtns.forEach((b, j) => b.classList.toggle('active', i === j));
   }
 
@@ -169,92 +167,11 @@ if (window.gsap && window.ScrollTrigger) {
       }
     });
     pinTrigger = tween.scrollTrigger;
-    panelAt = i => i / (panels.length - 1);
 
     return () => {
       ScrollTrigger.removeEventListener('refreshInit', fitPanels);
       document.body.classList.remove('hs', 'hs-moved', 'hs-past');
       panels.forEach(p => { p.querySelector('.container').style.zoom = ''; });
-      pinTrigger = null;
-    };
-  });
-
-  // phones get the same sideways travel, but a section taller than the screen
-  // first scrolls up inside its panel before the next one slides in
-  gsap.matchMedia().add('(max-width: 800px)', () => {
-    document.body.classList.add('hs');
-    let tl = null, moves = [], lastWidth = innerWidth;
-    const boxes = panels.map(p => p.querySelector('.container'));
-
-    function build() {
-      const current = tl ? activeIndex : 0;
-      if (tl) { tl.scrollTrigger.kill(true); tl.kill(); }
-      gsap.set(track, { x: 0 });
-      gsap.set(boxes, { y: 0 });
-      tl = gsap.timeline({ defaults: { ease: 'none' } });
-      moves = [];
-      const marks = [];
-      // timeline durations are in pixels, so scroll length matches the distance travelled
-      panels.forEach((panel, i) => {
-        const cs = getComputedStyle(panel);
-        const over = boxes[i].offsetHeight - (panel.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
-        panel.classList.toggle('tall', over > 0);
-        marks.push(tl.duration());
-        if (over > 0) tl.to(boxes[i], { y: -over, duration: over });
-        const next = panels[i + 1];
-        if (next) {
-          moves.push([tl.duration(), tl.duration() + next.offsetWidth]);
-          tl.to(track, { x: -next.offsetLeft, duration: next.offsetWidth });
-        }
-      });
-      const total = tl.duration();
-      pinTrigger = ScrollTrigger.create({
-        animation: tl,
-        trigger: hscroll,
-        pin: true,
-        scrub: 1,
-        end: '+=' + total,
-        // only snap while a section is part-way through sliding in
-        snap: {
-          snapTo: v => {
-            const t = v * total;
-            const m = moves.find(([a, b]) => t > a && t < b);
-            return m ? (t - m[0] < m[1] - t ? m[0] : m[1]) / total : v;
-          },
-          inertia: false, duration: { min: .25, max: .7 }, delay: .05, ease: 'power2.inOut'
-        },
-        onUpdate: self => {
-          const t = self.progress * total;
-          setActiveDot(moves.filter(([a, b]) => t >= (a + b) / 2).length);
-          document.body.classList.toggle('hs-moved', self.progress > .02);
-        },
-        onLeave: () => document.body.classList.add('hs-past'),
-        onEnterBack: () => document.body.classList.remove('hs-past')
-      });
-      panelAt = i => marks[i] / total;
-      if (current) { pinTrigger.refresh(); scrollToPanel('#' + panels[current].id, 'instant'); }
-    }
-    build();
-    setActiveDot(0);
-    rebuild = build;
-
-    // rebuild when the width changes (rotation), not when the address bar hides
-    const onResize = () => {
-      if (innerWidth === lastWidth) return;
-      lastWidth = innerWidth;
-      build();
-    };
-    window.addEventListener('resize', onResize);
-
-    return () => {
-      window.removeEventListener('resize', onResize);
-      tl.scrollTrigger.kill(true);
-      tl.kill();
-      gsap.set(track, { clearProps: 'transform' });
-      gsap.set(boxes, { clearProps: 'transform' });
-      panels.forEach(p => p.classList.remove('tall'));
-      document.body.classList.remove('hs', 'hs-moved', 'hs-past');
-      rebuild = null;
       pinTrigger = null;
     };
   });
@@ -292,6 +209,7 @@ if (window.gsap && window.ScrollTrigger) {
     const small = w <= 800; // the star is drawn smaller on phones (see style.css)
     const max = document.documentElement.scrollHeight - h;
     const p = pinTrigger ? pinTrigger.progress : (max > 0 ? scrollY / max : 0);
+    bgFx.style.setProperty('--p', p.toFixed(4)); // background stars drift sideways with the page
     const f = Math.min(dt / 16.7, 3); // keep speeds the same at any frame rate
     const active = s.touching || scrollY !== s.lastY;
     s.speed += ((scrollY - s.lastY) / Math.max(dt, 1) * 1000 - s.speed) * .15;
@@ -331,7 +249,7 @@ if (window.gsap && window.ScrollTrigger) {
   function scrollToPanel(hash, behavior = 'smooth') {
     const panel = hash && document.querySelector(hash);
     if (!pinTrigger || !panel || panel.parentElement !== track) return false;
-    const at = panelAt(panels.indexOf(panel));
+    const at = panels.indexOf(panel) / (panels.length - 1);
     window.scrollTo({ top: pinTrigger.start + at * (pinTrigger.end - pinTrigger.start), behavior });
     return true;
   }
@@ -346,9 +264,8 @@ if (window.gsap && window.ScrollTrigger) {
   });
 
   // section heights change once the web fonts and images arrive
-  window.addEventListener('load', () => { if (rebuild) rebuild(); ScrollTrigger.refresh(); });
+  window.addEventListener('load', () => ScrollTrigger.refresh());
   document.fonts.ready.then(() => {
-    if (rebuild) rebuild();
     ScrollTrigger.refresh();
     if (location.hash) scrollToPanel(location.hash, 'instant');
   });

@@ -17,7 +17,10 @@ A personal, single-page portfolio website for **Allain A. Kumar**, built with pl
 
 ```
 PORTFOLIO/
-├── index.html          # Main page (all content/sections)
+├── index.html          # Gateway front page (Portfolio / Projects switch)
+├── gateway.css / .js   # Gateway styling and switch behaviour
+├── intro.css / .js     # Cinematic entrance on the gateway (once per visit, add ?intro to replay)
+├── portfolio.html      # Portfolio page (all content/sections)
 ├── style.css           # All styling (dark theme, responsive rules, animations)
 ├── script.js           # Interactions (typing effect, counters, scroll reveal, menu)
 ├── photo.jpeg          # Profile photo
@@ -33,8 +36,8 @@ PORTFOLIO/
 
 **To view locally:**
 ```
-1. Make sure index.html, style.css, script.js, and photo.jpeg are in the same folder.
-2. Double-click index.html → it opens in your default browser.
+1. Keep all files in the same folder structure.
+2. Double-click index.html → the gateway opens in your default browser.
 ```
 
 **To host online (GitHub Pages):**
@@ -51,18 +54,20 @@ It's also compatible with any static host — Netlify, Vercel, Firebase Hosting,
 
 | To change... | Edit |
 |---|---|
-| Text, sections, info, contact details | `index.html` |
+| Text, sections, info, contact details | `portfolio.html` |
+| Gateway cards and descriptions | `index.html` |
+| Entrance name, subtitle and timing | `intro.js` / `intro.css` |
 | Colors, fonts, layout, animations | `style.css` |
 | Typing phrases, counters, menu behavior | `script.js` |
 | Profile picture | replace `photo.jpeg` (keep the same filename) |
-| Certificates | drop new PDFs into `certificates/`, then add a `.cert-card` link in `index.html` |
+| Certificates | drop new PDFs into `certificates/`, then add a `.cert-card` link in `portfolio.html` |
 
 ### Theme colors
-Defined at the top of `style.css`. The accent color is `#38bdf8` (sky blue) against a dark `#0f172a` background.
+Defined at the top of `style.css`. The accent color is `#ef233c` (Red Noir crimson) against a black `#000` background.
 
 ## ⚠️ Note
 
-An internet connection is used only to load the Google Fonts (Inter / Poppins). Offline, the site falls back to system fonts and remains fully functional.
+An internet connection is used only to load the Google Fonts (Manrope / Inter). Offline, the site falls back to system fonts and remains fully functional.
 
 ## 📄 License
 
