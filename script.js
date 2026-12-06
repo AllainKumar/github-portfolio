@@ -121,7 +121,7 @@ if (window.gsap && window.ScrollTrigger) {
   const starLayer = document.getElementById('starLayer');
   const star = document.getElementById('star');
   const bgFx = document.getElementById('bgFx');
-  const TRAIL = 10;
+  const TRAIL = 4;
   const dots = document.getElementById('dots');
   let pinTrigger = null;
   document.body.classList.add('fly'); // shows the star on every screen size
@@ -180,8 +180,8 @@ if (window.gsap && window.ScrollTrigger) {
   gsap.from('.hero-text > *', { y: 40, autoAlpha: 0, duration: .9, stagger: .08, ease: 'power3.out' });
   gsap.from('.img-frame', { scale: .85, autoAlpha: 0, duration: 1.1, ease: 'power3.out', delay: .2 });
 
-  // the star keeps flying around the screen leaving a trail of fading copies;
-  // scrolling pushes it along its path, spins it faster and makes it grow
+  // the star keeps flying around the screen leaving a short, faint trail;
+  // scrolling pushes it along its path and spins it faster (it stays the same size)
   const copyStar = cls => {
     const el = star.cloneNode(true);
     el.removeAttribute('id');
@@ -193,7 +193,7 @@ if (window.gsap && window.ScrollTrigger) {
   // two tiny stars that circle and chase the main one
   const minis = [0, 1].map(i => ({
     el: copyStar('mini'), x: innerWidth / 2, y: innerHeight / 2,
-    follow: i ? .05 : .08, orbit: i ? 95 : 70, phase: i * Math.PI, dir: i ? -1 : 1
+    follow: i ? .05 : .08, orbit: i ? 56 : 42, phase: i * Math.PI, dir: i ? -1 : 1
   }));
   const s = { x: innerWidth / 2, y: innerHeight / 2, angle: 0, scale: 0, speed: 0, lastY: scrollY, intro: 0, clock: 0, energy: 0, touching: false };
   const trail = [];
@@ -223,16 +223,16 @@ if (window.gsap && window.ScrollTrigger) {
     s.x += (tx - s.x) * .07 * f;
     s.y += (ty - s.y) * .07 * f;
     s.angle += (.3 + .9 * s.energy + Math.abs(s.speed) * .004) * f; // always spins slowly, faster when active
-    s.scale += (s.intro * (1 + Math.min(Math.abs(s.speed) / 2500, .9)) - s.scale) * .12;
+    s.scale += (s.intro - s.scale) * .12;
     place(star, s.x, s.y, s.angle, s.scale);
 
     trail.unshift([s.x, s.y, s.angle, s.scale]);
-    trail.length = Math.min(trail.length, TRAIL * 4 + 1);
+    trail.length = Math.min(trail.length, TRAIL * 3 + 1);
     ghosts.forEach((g, i) => {
-      const [x, y, angle, scale] = trail[Math.min((i + 1) * 4, trail.length - 1)];
+      const [x, y, angle, scale] = trail[Math.min((i + 1) * 3, trail.length - 1)];
       const k = 1 - (i + 1) / (TRAIL + 1);
-      place(g, x, y, angle, scale * (.35 + .55 * k));
-      g.style.opacity = (k * .5).toFixed(3);
+      place(g, x, y, angle, scale * (.5 + .4 * k));
+      g.style.opacity = (k * .22).toFixed(3);
     });
 
     minis.forEach(m => {

@@ -1,7 +1,9 @@
 /* ===== CINEMATIC ENTRANCE (index.html) =====
    Only shown when the head script adds html.intro-on (once per visit, never with reduced motion).
    Every animation waits for .is-playing, which intro.js adds once the fonts are ready.
-   Timeline (s): atmosphere 0.2 · HUD + scan 0.9 · name 1.9 · glitch 3.35 · subtitle 3.6 · sweep 4.7 · exit 5.9 */
+   Timeline (s): atmosphere 0.2 · HUD + scan 0.9 · name 1.9 · glitch 3.35 · subtitle 3.6 · exit 5.6
+   Exit, counted from .is-out (s): dim + crimson sweep 0 · glitch .35 · scan lines .5 ·
+   name breaks into fragments .8 (intro.js) · seam 1.05 · mask opens and the page emerges 1.45 · gone 3.2 */
 .intro { display: none; }
 html.intro-on .intro {
   display: block; position: fixed; inset: 0; z-index: 1000; overflow: hidden;
@@ -11,9 +13,14 @@ html.intro-hold { overflow: hidden; }
 /* the gateway's own entrance waits until the intro reveals it */
 html.intro-hold .gw-rise { animation-play-state: paused; }
 
-/* black strips that make up the backdrop; they slide apart to reveal the page */
-.intro-strips { position: absolute; inset: 0; display: flex; flex-direction: column; }
-.intro-strips span { flex: 1; margin: -1px 0; background: #000; }
+/* black backdrop in two halves that part from the centre to reveal the page */
+.intro-shutter span { position: absolute; left: 0; right: 0; height: calc(50% + 1px); background: #000; }
+.intro-shutter span:first-child { top: 0; }
+.intro-shutter span:last-child { bottom: 0; }
+/* feathered inner edges, so the opening is soft rather than a hard cut */
+.intro-shutter span::after { content: ''; position: absolute; left: 0; right: 0; height: 16vh; }
+.intro-shutter span:first-child::after { top: 100%; background: linear-gradient(#000, transparent); }
+.intro-shutter span:last-child::after { bottom: 100%; background: linear-gradient(transparent, #000); }
 
 .intro-stage { position: absolute; inset: 0; }
 .intro-layer { position: absolute; inset: 0; pointer-events: none; }
@@ -159,40 +166,107 @@ html.intro-hold .gw-rise { animation-play-state: paused; }
 .is-playing .intro-sub { animation: intro-up 1.5s cubic-bezier(.16, 1, .3, 1) 3.6s forwards; }
 @keyframes intro-up { to { opacity: 1; transform: none; filter: none; } }
 
-/* cinematic red light sweeping across */
+/* deep crimson light that sweeps across as the intro winds down */
 .intro-sweep {
-  left: -60%; right: auto; width: 55%; opacity: 0; mix-blend-mode: screen;
-  background: linear-gradient(90deg, transparent, rgba(239, 35, 60, .2) 35%, rgba(255, 205, 212, .16) 50%, rgba(239, 35, 60, .2) 65%, transparent);
-  transform: skewX(-18deg);
+  left: -70%; right: auto; width: 70%; opacity: 0; mix-blend-mode: screen;
+  background: linear-gradient(90deg, transparent, rgba(110, 6, 20, .35) 25%, rgba(239, 35, 60, .3) 46%,
+    rgba(255, 200, 206, .2) 50%, rgba(239, 35, 60, .3) 54%, rgba(110, 6, 20, .35) 75%, transparent);
+  transform: skewX(-14deg);
 }
-.is-playing .intro-sweep { animation: intro-sweep 1.8s cubic-bezier(.45, 0, .25, 1) 4.7s; }
-@keyframes intro-sweep {
-  0% { opacity: 0; transform: translateX(0) skewX(-18deg); } 15% { opacity: 1; } 80% { opacity: 1; }
-  100% { opacity: 0; transform: translateX(300%) skewX(-18deg); }
+
+/* three thin red lines that scan down during the exit */
+.intro-lines i {
+  position: absolute; top: 0; left: 0; right: 0; height: 1px; opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(239, 35, 60, .7) 35%, rgba(255, 190, 198, .75) 50%, rgba(239, 35, 60, .7) 65%, transparent);
+  box-shadow: 0 0 14px 1px rgba(239, 35, 60, .3);
+}
+.intro-lines i:nth-child(2) { left: 8%; right: 30%; }
+.intro-lines i:nth-child(3) { left: 34%; right: 6%; }
+
+/* hairline seam where the mask opens; its two halves ride the edges apart */
+.intro-seam i {
+  position: absolute; left: 0; right: 0; top: 50%; height: 1px; transform: scaleX(0);
+  background: linear-gradient(90deg, transparent, rgba(239, 35, 60, .8) 25%, rgba(255, 200, 206, .85) 50%, rgba(239, 35, 60, .8) 75%, transparent);
+  box-shadow: 0 0 16px 1px rgba(239, 35, 60, .35);
 }
 
 @keyframes intro-fade { to { opacity: 1; } }
+@keyframes intro-out { to { opacity: 0; } }
+@keyframes intro-blur-out { to { opacity: 0; filter: blur(8px); } }
 
-/* ===== exit: everything dissolves, then the strips shift and slide apart ===== */
-.intro.is-out .intro-stage { animation: intro-dissolve .8s cubic-bezier(.65, 0, .35, 1) forwards; }
-@keyframes intro-dissolve {
-  0% { opacity: 1; } 25% { transform: translateX(-6px); filter: blur(0); }
-  45% { transform: translateX(4px); }
-  100% { opacity: 0; transform: translateX(0) scale(1.03); filter: blur(10px); }
+/* ===== exit =====
+   Animations that were already running stay first in each list (same name, same timing) so they
+   carry on; the exit animation is added after them and starts from wherever they are. */
+.intro.is-out .intro-hud { animation: intro-fade 1.2s ease .9s forwards, intro-out .6s ease forwards; }
+/* the background dims... */
+.intro.is-out .intro-atmos {
+  animation: intro-fade 2.6s ease .2s forwards, intro-breathe 9s ease-in-out 2.8s infinite alternate, intro-dim 1.4s ease forwards;
 }
-.intro.is-out .intro-strips span {
-  animation: intro-strip 1.2s cubic-bezier(.7, 0, .2, 1) calc(.45s + var(--i) * .045s) forwards;
-  box-shadow: inset 0 -1px 0 rgba(239, 35, 60, .18);
+@keyframes intro-dim { to { opacity: .22; } }
+.intro.is-out .intro-noise { animation: intro-noise-in 1.5s ease .4s forwards, intro-grain .9s steps(5) infinite, intro-out 1.4s ease forwards; }
+/* ...while the crimson light passes over it */
+.intro.is-out .intro-sweep { animation: intro-sweep 1.7s cubic-bezier(.45, 0, .25, 1) forwards; }
+@keyframes intro-sweep {
+  0% { opacity: 0; transform: translateX(0) skewX(-14deg); } 18% { opacity: 1; } 75% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(260%) skewX(-14deg); }
 }
-.intro.is-out .intro-strips span:nth-child(even) { animation-name: intro-strip-alt; }
-@keyframes intro-strip {
-  0% { transform: none; } 18% { transform: translateX(14px); } 30% { transform: translateX(-6px); }
-  100% { transform: translateX(-105%); }
+
+/* one brief, controlled RGB split with a little horizontal displacement */
+.intro.is-out .intro-glitch.r { animation: intro-track 3.4s cubic-bezier(.16, 1, .3, 1) 1.9s both, intro-glitch-out-r .45s steps(1) .35s; }
+.intro.is-out .intro-glitch.c { animation: intro-track 3.4s cubic-bezier(.16, 1, .3, 1) 1.9s both, intro-glitch-out-c .45s steps(1) .35s; }
+@keyframes intro-glitch-out-r {
+  0% { opacity: 1; transform: translate(-9px, 0); clip-path: inset(8% 0 64% 0); }
+  25% { transform: translate(7px, 1px); clip-path: inset(52% 0 22% 0); }
+  50% { transform: translate(-5px, 0); clip-path: inset(28% 0 46% 0); }
+  75% { transform: translate(10px, -1px); clip-path: inset(70% 0 8% 0); }
+  100% { opacity: 0; }
 }
-@keyframes intro-strip-alt {
-  0% { transform: none; } 18% { transform: translateX(-14px); } 30% { transform: translateX(6px); }
-  100% { transform: translateX(105%); }
+@keyframes intro-glitch-out-c {
+  0% { opacity: 1; transform: translate(8px, 0); clip-path: inset(44% 0 32% 0); }
+  25% { transform: translate(-6px, -1px); clip-path: inset(14% 0 66% 0); }
+  50% { transform: translate(4px, 1px); clip-path: inset(62% 0 14% 0); }
+  75% { transform: translate(-9px, 0); clip-path: inset(24% 0 54% 0); }
+  100% { opacity: 0; }
 }
+.intro.is-out .intro-name-wrap { animation: intro-displace .45s steps(1) .35s; }
+@keyframes intro-displace {
+  0% { transform: translateX(4px) skewX(-4deg); } 25% { transform: translateX(-6px); }
+  50% { transform: translateX(3px) skewX(3deg); } 75% { transform: translateX(-2px); } 100% { transform: none; }
+}
+/* intro.js redraws the name as fragments on the canvas and hides the real one */
+.intro.is-shattered .intro-name-wrap { visibility: hidden; }
+/* skipped before the name was fully up: it just blurs away */
+.intro.is-soft .intro-name-wrap { animation: intro-displace .45s steps(1) .35s, intro-blur-out .9s ease .7s forwards; }
+.intro.is-out .intro-sub { animation: intro-up 1.5s cubic-bezier(.16, 1, .3, 1) 3.6s forwards, intro-blur-out 1s ease .55s forwards; }
+.intro.is-out .intro-rule { animation: intro-draw 1.6s cubic-bezier(.65, 0, .25, 1) 1.3s forwards, intro-out 1s ease .7s forwards; }
+
+.intro.is-out .intro-lines i { animation: intro-scan 1.6s cubic-bezier(.45, 0, .25, 1) calc(.5s + var(--n) * .16s) forwards; }
+
+/* the seam draws out, then splits as the two halves part */
+.intro.is-out .intro-seam i:first-child {
+  animation: intro-draw .45s cubic-bezier(.65, 0, .25, 1) 1.05s forwards, intro-seam-up 1.6s cubic-bezier(.76, 0, .24, 1) 1.45s forwards;
+}
+.intro.is-out .intro-seam i:last-child {
+  animation: intro-draw .45s cubic-bezier(.65, 0, .25, 1) 1.05s forwards, intro-seam-down 1.6s cubic-bezier(.76, 0, .24, 1) 1.45s forwards;
+}
+@keyframes intro-seam-up { from { transform: scaleX(1); } to { transform: translateY(-66vh) scaleX(1); opacity: 0; } }
+@keyframes intro-seam-down { from { transform: scaleX(1); } to { transform: translateY(66vh) scaleX(1); opacity: 0; } }
+.intro.is-out .intro-shutter span:first-child { animation: intro-part-up 1.6s cubic-bezier(.76, 0, .24, 1) 1.45s forwards; }
+.intro.is-out .intro-shutter span:last-child { animation: intro-part-down 1.6s cubic-bezier(.76, 0, .24, 1) 1.45s forwards; }
+@keyframes intro-part-up { to { transform: translateY(calc(-100% - 16vh)); } }
+@keyframes intro-part-down { to { transform: translateY(calc(100% + 16vh)); } }
+/* whatever is left of the scene fades as the page comes through */
+.intro.is-out .intro-stage { animation: intro-out 1.3s ease 1.75s forwards; }
+/* once the mask opens, clicks go through to the page */
+.intro.is-open { pointer-events: none; }
+
+/* the page surfaces from the dark as the mask opens (intro.js adds html.intro-reveal) */
+html.intro-reveal .gw-nav, html.intro-reveal .gw-main, html.intro-reveal body > footer {
+  animation: intro-emerge 2.2s cubic-bezier(.22, 1, .36, 1) backwards;
+}
+html.intro-reveal .bg-fx { animation: intro-emerge-bg 2.4s ease backwards; }
+@keyframes intro-emerge { from { filter: brightness(.1) blur(10px); transform: scale(1.025); } }
+@keyframes intro-emerge-bg { from { filter: brightness(.15); } }
 
 @media (max-width: 600px) {
   .intro-tl { top: 20px; left: 20px; }

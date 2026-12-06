@@ -1,5 +1,7 @@
 /* ===== GATEWAY (index.html) — builds on style.css ===== */
-body.gw { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+body.gw { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; overflow-x: clip; }
+/* keep room for the scrollbar so the layout doesn't shift when the intro lets go of the page */
+html:has(body.gw) { scrollbar-gutter: stable; }
 /* gateway.js moves the background stars with the mouse; ease them so they glide */
 .gw .stars { transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
 

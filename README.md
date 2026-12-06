@@ -62,6 +62,8 @@ It's also compatible with any static host — Netlify, Vercel, Firebase Hosting,
 | Profile picture | replace `photo.jpeg` (keep the same filename) |
 | Certificates | drop new PDFs into `certificates/`, then add a `.cert-card` link in `portfolio.html` |
 
+After changing a `.css` or `.js` file, raise the `?v=` number on its link in `index.html` / `portfolio.html` so returning visitors don't get an old cached copy.
+
 ### Theme colors
 Defined at the top of `style.css`. The accent color is `#ef233c` (Red Noir crimson) against a black `#000` background.
 
